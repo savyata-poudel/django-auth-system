@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AuthSystem{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── NAV ──────────────────────────────────────── */
+        nav {
+            background: #0f172a;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .nav-brand {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f8fafc;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .nav-link:hover {
+            color: #f1f5f9;
+            background: #1e293b;
+        }
+
+        .nav-badge {
+            background: #1e293b;
+            color: #a5b4fc;
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .btn-nav {
+            background: #6366f1;
+            color: #fff !important;
+            padding: 0.45rem 1.1rem;
+            border-radius: 8px;
+        }
+
+        .btn-nav:hover { background: #4f46e5 !important; }
+
+        /* ── MAIN ──────────────────────────────────────── */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1rem;
+        }
+
+        /* ── CARD ──────────────────────────────────────── */
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07),
+                        0 10px 40px -10px rgba(0,0,0,0.12);
+            padding: 2.75rem 2.5rem;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .card-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 0.375rem;
+            letter-spacing: -0.025em;
+        }
+
+        .card-sub {
+            font-size: 0.875rem;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* ── ALERTS ──────────────────────────────────────── */
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 1.25rem;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        /* ── FORM (handles both manual fields and form.as_p) ── */
+        form p {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 1.1rem;
+        }
+
+        form label,
+        .field-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        form input[type="text"],
+        form input[type="email"],
+        form input[type="password"] {
+            width: 100%;
+            padding: 0.7rem 0.95rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #1e293b;
+            background: #f8fafc;
+            font-family: 'Inter', system-ui, sans-serif;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+        }
+
+        form input[type="text"]:focus,
+        form input[type="email"]:focus,
+        form input[type="password"]:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.13);
+            background: #fff;
+        }
+
+        form input::placeholder { color: #94a3b8; }
+
+        .helptext, span.helptext {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        span.helptext ul { padding-left: 1rem; }
+
+        ul.errorlist {
+            list-style: none;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 9px;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ── BUTTON ──────────────────────────────────────── */
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: 'Inter', system-ui, sans-serif;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
+            margin-top: 1.25rem;
+            letter-spacing: 0.01em;
+            box-shadow: 0 4px 14px rgba(99,102,241,0.3);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        /* ── FORM LINKS ──────────────────────────────────── */
+        .form-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .form-links a, .link {
+            color: #6366f1;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.15s;
+        }
+
+        .form-links a:hover, .link:hover {
+            color: #4f46e5;
+            text-decoration: underline;
+        }
+
+        .form-links .muted { color: #94a3b8; font-size: 0.875rem; }
+
+        /* ── DIVIDER ──────────────────────────────────────── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            margin: 1.5rem 0;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* ── HERO PAGE ──────────────────────────────────── */
+        .hero-wrap {
+            text-align: center;
+            max-width: 660px;
+            padding: 1.5rem 1rem;
+        }
+
+        .hero-glyph {
+            font-size: 4.5rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            filter: drop-shadow(0 8px 20px rgba(99,102,241,0.3));
+        }
+
+        .hero-title {
+            font-size: 2.75rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 1rem;
+            letter-spacing: -0.04em;
+            line-height: 1.15;
+        }
+
+        .hero-title span { color: #6366f1; }
+
+        .hero-text {
+            font-size: 1rem;
+            color: #64748b;
+            line-height: 1.75;
+            max-width: 460px;
+            margin: 0 auto 2.25rem;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 0.875rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.75rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s;
+            display: inline-block;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        .btn-primary-hero {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+        }
+
+        .btn-primary-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(99,102,241,0.45);
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: #4f46e5;
+            border: 1.5px solid #e0e7ff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .btn-outline:hover {
+            border-color: #6366f1;
+            background: #f5f3ff;
+            transform: translateY(-1px);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.875rem;
+        }
+
+        .feature {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.25rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
+        }
+
+        .feature:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transform: translateY(-2px);
+            border-color: #c7d2fe;
+        }
+
+        .feature-icon { font-size: 1.75rem; }
+
+        .feature-text {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* ── AUTHENTICATED HOME CARD ──────────────────── */
+        .welcome-card {
+            text-align: center;
+            background: #fff;
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07),
+                        0 10px 40px -10px rgba(0,0,0,0.12);
+        }
+
+        .user-avatar {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #fff;
+            margin: 0 auto 1.5rem;
+        }
+
+        .welcome-card h1 {
+            font-size: 1.625rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .welcome-card h1 span { color: #6366f1; }
+
+        .welcome-card .sub {
+            color: #64748b;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .welcome-actions {
+            display: flex;
+            gap: 0.875rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ── ADMIN DASHBOARD ──────────────────────────── */
+        .dash-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07),
+                        0 10px 40px -10px rgba(0,0,0,0.12);
+            padding: 2.75rem 2.5rem;
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+        }
+
+        .admin-badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: #b45309;
+            padding: 0.35rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.75rem;
+            border: 1px solid #fde68a;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.5rem 1rem;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .stat-item:hover {
+            background: #f1f5f9;
+            border-color: #c7d2fe;
+        }
+
+        .stat-link { text-decoration: none; color: inherit; display: block; }
+
+        .stat-icon { font-size: 1.75rem; margin-bottom: 0.5rem; }
+
+        .stat-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-hint { font-size: 0.75rem; color: #94a3b8; }
+
+        /* ── INFO CARD (password done / complete) ──────── */
+        .info-card { text-align: center; }
+        .info-glyph { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+        .info-text {
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-bottom: 1.75rem;
+        }
+
+        /* ── FOOTER ──────────────────────────────────────── */
+        footer {
+            background: #0f172a;
+            color: #475569;
+            text-align: center;
+            padding: 1.25rem 2rem;
+            font-size: 0.8rem;
+        }
+
+        /* ── RESPONSIVE ──────────────────────────────────── */
+        @media (max-width: 640px) {
+            .hero-title { font-size: 2rem; }
+            .feature-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-grid { grid-template-columns: 1fr; }
+            nav { padding: 0 1rem; }
+            .card, .welcome-card, .dash-card { padding: 2rem 1.25rem; }
+            .hero-btns { flex-direction: column; align-items: center; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <nav>
+        <a href="{% url 'home' %}" class="nav-brand">
+            <span class="brand-icon">&#128274;</span>
+            AuthSystem
+        </a>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <span class="nav-badge">&#128100; {{ user.username }}</span>
+                {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link">Dashboard</a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="nav-link">Sign out</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="nav-link">Login</a>
+                <a href="{% url 'register' %}" class="nav-link btn-nav">Get started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 AuthSystem &middot; Built with Django</p>
+    </footer>
+
+</body>
+</html>

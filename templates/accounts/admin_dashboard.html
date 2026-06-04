@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard &mdash; AuthSystem{% endblock %}
+
+{% block content %}
+    <div class="dash-card">
+        <div class="card-icon" style="background: linear-gradient(135deg,#f59e0b,#d97706); margin-bottom:1.25rem;">
+            &#128081;
+        </div>
+        <h1 class="card-title">Admin Dashboard</h1>
+        <p class="card-sub">You have administrator access. Manage users and system settings below.</p>
+
+        <span class="admin-badge">&#9989; Admin Access Granted</span>
+
+        <div class="stat-grid">
+            <div class="stat-item">
+                <a href="/admin/" class="stat-link">
+                    <div class="stat-icon">&#9881;</div>
+                    <div class="stat-label">Django Admin</div>
+                    <div class="stat-hint">Manage all data</div>
+                </a>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">&#128100;</div>
+                <div class="stat-label">Logged in as</div>
+                <div class="stat-hint">{{ user.username }}</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">&#128274;</div>
+                <div class="stat-label">Access Level</div>
+                <div class="stat-hint">{% if user.is_superuser %}Superuser{% else %}Admin{% endif %}</div>
+            </div>
+        </div>
+
+        <div class="form-links" style="margin-top:2rem;">
+            <a href="{% url 'home' %}">&#8592; Back to Home</a>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Home &mdash; AuthSystem{% endblock %}
+
+{% block content %}
+    {% if user.is_authenticated %}
+
+        <div class="welcome-card">
+            <div class="user-avatar">{{ user.username|first|upper }}</div>
+            <h1>Welcome back, <span>{{ user.username }}</span>!</h1>
+            <p class="sub">You are signed in and everything is working.<br>Use the links below to navigate.</p>
+            <div class="welcome-actions">
+                {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-primary-hero">&#128081; Admin Dashboard</a>
+                {% endif %}
+                <a href="/admin/" class="btn btn-outline">&#9881; Django Admin</a>
+                <a href="{% url 'logout' %}" class="btn btn-outline">Sign out</a>
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="hero-wrap">
+            <span class="hero-glyph">&#128274;</span>
+            <h1 class="hero-title">Secure Auth,<br><span>Built with Django</span></h1>
+            <p class="hero-text">
+                A clean, production-ready authentication system with user registration,
+                secure login, and role-based access control.
+            </p>
+            <div class="hero-btns">
+                <a href="{% url 'register' %}" class="btn btn-primary-hero">Create account</a>
+                <a href="{% url 'login' %}" class="btn btn-outline">Sign in</a>
+            </div>
+            <div class="feature-grid">
+                <div class="feature">
+                    <span class="feature-icon">&#128100;</span>
+                    <span class="feature-text">Registration</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">&#128272;</span>
+                    <span class="feature-text">Secure Login</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">&#128081;</span>
+                    <span class="feature-text">Role Access</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">&#128233;</span>
+                    <span class="feature-text">Password Reset</span>
+                </div>
+            </div>
+        </div>
+
+    {% endif %}
+{% endblock %}
